@@ -154,6 +154,10 @@ function verSorteo() {
 }
 
 document.addEventListener('click', e => {
+  if (e.target.closest('[data-copiar]')) {
+    const manual = () => { getSelection().selectAllChildren($('.mensaje')); toast(document.execCommand('copy') ? 'Copiado' : 'Mantén pulsado el texto para copiarlo'); };
+    return navigator.clipboard ? navigator.clipboard.writeText(AUTORIZACION).then(() => toast('Copiado'), manual) : manual();
+  }
   const paso = e.target.closest('[data-base]');
   if (paso) return Nav.cambiar('bases', paso.dataset.base);
   const b = e.target.closest('[data-ir]');

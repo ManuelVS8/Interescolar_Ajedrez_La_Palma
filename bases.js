@@ -1,5 +1,22 @@
 /* Bases del torneo. Cada año solo hay que cambiar este archivo. Creado por Manuel J. Ventura */
 'use strict';
+const AUTORIZACION = `AUTORIZACIÓN. V Torneo Interescolar de Ajedrez La Palma
+
+Estimadas familias:
+El jueves 8 de abril de 2027 se celebrará en el CEIP Manuel Siurot el V Torneo Interescolar de Ajedrez La Palma, en el que su hijo o hija puede participar representando a [NOMBRE DEL CENTRO].
+
+La participación implica la autorización para captar y difundir fotografías y vídeos del torneo, con el fin de dar publicidad al evento, en las webs, redes sociales y medios informativos de las entidades organizadoras, colaboradoras y participantes.
+
+El torneo se gestiona con una aplicación propia, en la que figurarán el nombre y primer apellido del alumnado participante. Los nombres se suprimirán de la aplicación tras la entrega de trofeos.
+
+Para ejercer sus derechos sobre estos datos e imágenes pueden dirigirse a [NOMBRE DEL CENTRO] o a correodelcole@ceipmanuelsiurot.es.
+
+Respondan antes del [FECHA]:
+¿Autoriza la participación de su hijo o hija en las condiciones indicadas?   SÍ / NO
+
+Nombre del alumno o alumna:
+Nombre del padre, madre o tutor/a legal:`;
+
 const BASES = [
   { id: 'organizacion', titulo: 'Organización', html: `
     <p>El V Torneo Interescolar de Ajedrez La Palma quiere acercar el ajedrez al alumnado y favorecer la convivencia entre los centros del municipio.</p>
@@ -12,7 +29,7 @@ const BASES = [
     <ul><li>Alumnado de Primaria de los centros de La Palma del Condado.</li>
     <li>Cada centro presenta un equipo de 6 jugadores, ordenados por fuerza de juego. El orden de las mesas no cambia durante el torneo.</li>
     <li><b>Inscripción:</b> hasta el viernes 2 de abril de 2027, con nombre y primer apellido de los jugadores, a <a href="mailto:correodelcole@ceipmanuelsiurot.es">correodelcole@ceipmanuelsiurot.es</a>.</li>
-    <li>Con la inscripción, cada centro confirma que dispone de las autorizaciones familiares (apartado de protección de datos e imagen).</li></ul>` },
+    <li>Con la inscripción, cada centro confirma que dispone de las autorizaciones familiares (apartado Autorización).</li></ul>` },
   { id: 'formato', titulo: 'Formato y ritmo', html: `
     <ul><li>Liga por equipos a doble vuelta: cada centro se enfrenta dos veces a todos los demás, cambiando los colores.</li>
     <li>En cada encuentro, los colores se alternan por mesas.</li>
@@ -55,12 +72,16 @@ const BASES = [
     <li>Acompañantes y profesorado no pueden intervenir ni hacer indicaciones durante las partidas.</li>
     <li>El mal uso o deterioro intencionado del material supone la expulsión del jugador.</li></ul>` },
   { id: 'datos', titulo: 'Datos e imagen', html: `
-    <ul><li>El torneo se gestiona con una aplicación informática propia, en la que la organización registra el nombre y primer apellido del alumnado participante, con la autorización de sus familias.</li>
+    <ul><li>El torneo se gestiona con una aplicación informática propia, en la que la organización registra el nombre y primer apellido del alumnado participante.</li>
     <li>El enlace de seguimiento se facilita a los responsables de cada centro.</li>
     <li>Tras la entrega de trofeos, los nombres se suprimen de la aplicación.</li>
-    <li>La difusión de fotografías y vídeos para la promoción del evento requiere autorización expresa de las familias. No concederla no impide participar.</li>
-    <li>Cada centro recaba y custodia las autorizaciones de su alumnado y comunica a la organización quién no puede aparecer en imágenes.</li></ul>` },
+    <li>La participación en el torneo implica la autorización para captar y difundir fotografías y vídeos con el fin de dar publicidad al evento, en los medios de las entidades organizadoras, colaboradoras y participantes.</li>
+    <li>Cada centro recaba de las familias la autorización de participación y la custodia.</li></ul>` },
   { id: 'premios', titulo: 'Premios', html: `
     <ul><li>Todos los centros participantes reciben un trofeo, según su puesto en la clasificación final.</li>
-    <li>La participación supone la aceptación de estas bases. La organización resolverá lo no previsto.</li></ul>` }
+    <li>La participación supone la aceptación de estas bases. La organización resolverá lo no previsto.</li></ul>` },
+  { id: 'autorizacion', titulo: 'Autorización', html: `
+    <p>Mensaje para que cada centro lo envíe a las familias. Completen lo que va entre corchetes.</p>
+    <p><button class="btn" data-copiar>Copiar mensaje</button></p>
+    <div class="mensaje">${AUTORIZACION}</div>` }
 ];
