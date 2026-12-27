@@ -7,7 +7,7 @@ service cloud.firestore {
       return request.auth != null
         && exists(/databases/$(database)/documents/arbitros/$(request.auth.uid));
     }
-    // Cuenta compartida de árbitros: solo sorteo (una vez) y resultados
+    // Cuenta compartida de árbitros: nombres, sorteo (una vez) y resultados
     function compartida() {
       return request.auth.token.email == 'arbitro@ceipmanuelsiurot.es';
     }
@@ -29,7 +29,8 @@ service cloud.firestore {
       // Un sorteo hecho no se cambia por otro. Solo una cuenta personal puede borrar el torneo.
       allow update: if esArbitro() && (
         compartida()
-          ? request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sorteo', 'resultados', 'desempate'])
+          ? request.resource.data.diff(resource.data).affectedKeys().hasOnly(['equipos', 'sorteo', 'resultados', 'desempate'])
+            && request.resource.data.equipos.size() == resource.data.equipos.size()
             && (sinSorteo() || mismoSorteo())
           : sinSorteo() || mismoSorteo() || request.resource.data.get('sorteo', null) == null
       );

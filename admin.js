@@ -1,10 +1,9 @@
 /* Panel del árbitro. Creado por Manuel J. Ventura */
 'use strict';
 let T = torneoNuevo(), listo = false;
-let limitado = false;   // cuenta compartida: solo sorteo y resultados
+let limitado = false;   // cuenta compartida: nombres, sorteo y resultados
 let usuario = undefined, permiso = false, parar = null;   // undefined = aún no sabemos quién es
 const auth = PRUEBAS ? null : firebase.auth();
-Nube.db?.enablePersistence({ synchronizeTabs: true }).catch(() => {});   // permite seguir si falla el wifi
 /* No se espera al servidor: sin wifi el cambio queda guardado y se envía al volver */
 const fallo = e => toast(e.code === 'permission-denied' ? 'No permitido' : 'No se ha podido guardar');
 const guardar = cambios => Nube.cambiar(cambios).catch(fallo);
@@ -49,18 +48,18 @@ const PANT = {
     return T.sorteo ? tablaClasificacion(T) : '<div class="caja centro">El sorteo aún no se ha celebrado</div>';
   },
   equipos() {
-    const libre = !T.sorteo;
+    const libre = !T.sorteo && !limitado;
     return `<div class="rejilla">` + T.equipos.map(e => `<button class="caja clasif" data-ir="equipo" data-x="${e.id}">${logo(e)}<span class="nom"><b>${esc(e.nombre)}</b></span></button>`).join('') + '</div>' +
       (libre ? `<div class="fila">${T.equipos.length < 8 ? '<button class="btn" data-acc="alta">Añadir equipo</button>' : ''}</div>` : '');
   },
   equipo(id) {
     const e = T.equipos.find(q => q.id === id);
     if (!e) return PANT.equipos();
-    return `<div class="caja centro">${logo(e, 'g')}<div class="fila"><label class="btn claro" style="color:var(--azul)">Logo<input type="file" accept="image/*" id="fLogo" data-id="${e.id}" hidden></label></div></div>
+    return (limitado ? `<div class="caja centro">${logo(e, 'g')}<h2>${esc(e.nombre)}</h2></div>` : `<div class="caja centro">${logo(e, 'g')}<div class="fila"><label class="btn claro" style="color:var(--azul)">Logo<input type="file" accept="image/*" id="fLogo" data-id="${e.id}" hidden></label></div></div>
       <div class="caja"><label>Nombre<input type="text" data-campo="nombre" data-id="${e.id}" value="${esc(e.nombre)}"></label>
-      <label>Nombre corto<input type="text" maxlength="14" data-campo="corto" data-id="${e.id}" value="${esc(e.corto)}"></label></div>
+      <label>Nombre corto<input type="text" maxlength="14" data-campo="corto" data-id="${e.id}" value="${esc(e.corto)}"></label></div>`) + `
       <div class="caja">${Array.from({ length: T.tableros }, (_, i) => `<label>Mesa ${i + 1}<input type="text" placeholder="Nombre y primer apellido" data-jug="${i}" data-id="${e.id}" value="${esc(e.jugadores[i] || '')}"></label>`).join('')}</div>
-      ${!T.sorteo && T.equipos.length > 3 ? `<div class="fila"><button class="btn rojo" data-acc="baja" data-id="${e.id}">Quitar equipo</button></div>` : ''}`;
+      ${!limitado && !T.sorteo && T.equipos.length > 3 ? `<div class="fila"><button class="btn rojo" data-acc="baja" data-id="${e.id}">Quitar equipo</button></div>` : ''}`;
   },
   ajustes() {
     if (limitado) return `<div class="fila"><button class="btn claro" data-acc="pdf">Descargar resultados (PDF)</button><button class="btn claro" data-acc="salir">Salir</button></div>`;
@@ -99,7 +98,7 @@ function pintar(v) {
     return;
   }
   const base = { ronda:'inicio', equipo:'equipos' }[v.p] || v.p;
-  $('#menu').innerHTML = [['inicio','Rondas','rondas'],['clasificacion','Clasificación','inicio'],['equipos','Equipos','equipos'],['ajustes','Ajustes','ajustes']].filter(([p]) => !limitado || p !== 'equipos').map(([p, t, i]) => `<button class="${p === base ? 'on' : ''}" data-ir="${p}">${icono(i)}${t}</button>`).join('') +
+  $('#menu').innerHTML = [['inicio','Rondas','rondas'],['clasificacion','Clasificación','inicio'],['equipos','Equipos','equipos'],['ajustes','Ajustes','ajustes']].map(([p, t, i]) => `<button class="${p === base ? 'on' : ''}" data-ir="${p}">${icono(i)}${t}</button>`).join('') +
     `<button data-acc="visor">${icono('visor')}Visor</button>`;
   $('#main').innerHTML = PANT[v.p](v.x);
 }
