@@ -46,6 +46,7 @@ const BASES = [
     <li>Pieza tocada, pieza movida. Pieza soltada, jugada hecha.</li>
     <li>Se mueve y se pulsa el reloj con la misma mano.</li>
     <li>Se permiten dos jugadas ilegales por jugador. A la tercera se pierde la partida.</li>
+    <li>La jugada ilegal no conlleva bonificación de tiempo para el adversario: se restablece la posición anterior a la infracción y la partida continúa.</li>
     <li>La jugada ilegal la reclama el rival antes de tocar una pieza propia.</li>
     <li>Durante la partida se guarda silencio y no se puede recibir ayuda ni usar móviles o relojes inteligentes.</li></ul>` },
   { id: 'resultado', titulo: 'Fin de la partida', html: `
