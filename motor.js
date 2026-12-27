@@ -23,8 +23,7 @@ function torneoNuevo() {
     recreo: ['12:05', '12:35'],
     sorteo: null,        // { orden:[ids], ts }
     resultados: {},      // "ronda-encuentro-tablero" : '1-0' | '0-1' | '=' | '+-' | '-+' | '--'
-    desempate: null,     // { orden:[ids] } solo si todo lo demás empata
-    oficial: false       // false = pruebas; true = el sorteo ya no se puede repetir
+    desempate: null  // { orden:[ids] } solo si todo lo demás empata
   };
 }
 

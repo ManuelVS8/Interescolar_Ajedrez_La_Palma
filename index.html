@@ -120,7 +120,8 @@ const PANT = {
 };
 
 function pintar(v) {
-  try { $('#alpanel').hidden = !localStorage.getItem('interaj_arbitro'); } catch (e) {}
+  if (PRUEBAS) { $('#alpanel').hidden = false; $('#alpanel').href = 'pruebas.html'; }
+  else try { $('#alpanel').hidden = !localStorage.getItem('interaj_arbitro'); } catch (e) {}
   $('#titulo').textContent = T.titulo;
   $('#sub').textContent = new Date(T.fecha + 'T12:00').toLocaleDateString('es-ES', { day:'numeric', month:'long', year:'numeric' }) + ' · ' + T.lugar;
   const base = { encuentro:'rondas', equipo:'equipos' }[v.p] || v.p;
@@ -161,7 +162,7 @@ const aviso = txt => { $('#aviso').textContent = txt; $('#aviso').hidden = !txt;
 Nube.escuchar((nuevo, info) => {
   const antes = T.sorteo?.ts, primera = !listo;
   T = nuevo; listo = true; pintar(Nav.actual()); Splash.listo();
-  aviso(info.cache ? 'Sin conexión: puede que no veas lo último' : !T.oficial && info.existe ? 'Modo pruebas' : '');
+  aviso(info.cache ? 'Sin conexión: puede que no veas lo último' : PRUEBAS ? 'PRUEBAS' : '');
   if (!primera && T.sorteo && T.sorteo.ts !== antes) verSorteo();
   if (antes && !T.sorteo) Ventana.cerrar();
 }, () => { Splash.listo(); aviso('No se han podido cargar los datos. Recarga la página.'); });

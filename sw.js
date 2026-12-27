@@ -1,7 +1,7 @@
 /* Service worker: permite instalar la app y abrirla con mal wifi */
-const CACHE = 'interaj-6';
+const CACHE = 'interaj-7';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
-const BASE = ['./', 'index.html', 'admin.html', 'estilo.css', 'motor.js', 'nube.js', 'app.js', 'bases.js', 'manifest.json', 'cartel.jpg',
+const BASE = ['./', 'index.html', 'admin.html', 'estilo.css', 'motor.js', 'nube.js', 'app.js', 'bases.js', 'admin.js', 'pruebas.html', 'manifest.json', 'cartel.jpg',
   'fuentes/titulos.woff2', 'fuentes/texto.woff2', 'iconos/icono.svg', 'iconos/caballo.svg', 'iconos/icon-192.png',
   ...['siurot', 'carmen', 'salesiano', 'condado', 'club', 'deportes'].map(n => `logos/${n}.png`),
   ...['app', 'auth', 'firestore'].map(n => `${SDK}firebase-${n}-compat.js`)];

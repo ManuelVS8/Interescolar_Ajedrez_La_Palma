@@ -2,29 +2,33 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Solo quien tenga ficha en /arbitros/{uid} puede escribir. Las fichas se crean desde la consola.
+    // Puede escribir quien tenga ficha en /arbitros con su correo (o con su código de usuario).
+    // Las fichas se crean desde la consola.
+    function porCorreo(id) {
+      return request.auth.token.email_verified == true && request.auth.token.email == id;
+    }
     function esArbitro() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/arbitros/$(request.auth.uid));
+      return request.auth != null && (
+        exists(/databases/$(database)/documents/arbitros/$(request.auth.uid))
+        || (request.auth.token.email_verified == true
+            && exists(/databases/$(database)/documents/arbitros/$(request.auth.token.email))));
     }
 
-    match /arbitros/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
+    match /arbitros/{id} {
+      allow get: if request.auth != null && (request.auth.uid == id || porCorreo(id));
       allow list, write: if false;
     }
 
     match /torneo/{id} {
       allow read: if true;
       allow create: if esArbitro() && id == 'actual';
-      // En modo pruebas se puede cambiar todo. En modo oficial no se puede
-      // volver a pruebas ni repetir o borrar un sorteo ya hecho.
+      // Un sorteo hecho no se puede cambiar por otro: solo borrar el torneo entero.
       allow update: if esArbitro() && (
-        resource.data.get('oficial', false) != true
-        || (request.resource.data.get('oficial', false) == true
-            && (resource.data.get('sorteo', null) == null
-                || request.resource.data.get('sorteo', null) == resource.data.get('sorteo', null)))
+        resource.data.get('sorteo', null) == null
+        || request.resource.data.get('sorteo', null) == null
+        || request.resource.data.get('sorteo', null) == resource.data.get('sorteo', null)
       );
-      allow delete: if esArbitro() && resource.data.get('oficial', false) != true;
+      allow delete: if false;
     }
 
     match /{document=**} {

@@ -47,7 +47,7 @@ const Instalar = (() => {
 const Splash = (() => {
   const el = document.getElementById('splash'), ini = Date.now();
   let visto = false, fuera = false, pregunta = false, ofrecido = false;
-  try { visto = !!sessionStorage.getItem('interaj_splash'); sessionStorage.setItem('interaj_splash', '1'); } catch (e) {}
+  if (!PRUEBAS) try { visto = !!sessionStorage.getItem('interaj_splash'); sessionStorage.setItem('interaj_splash', '1'); } catch (e) {}
   const quitar = () => { fuera = true; el.classList.add('fuera'); };
   const preguntar = () => {
     if (fuera || pregunta || !Instalar.puede()) return false;
@@ -55,7 +55,7 @@ const Splash = (() => {
     el.querySelector('.entrada').hidden = false;
     return true;
   };
-  if (visto) { fuera = true; el.remove(); }
+  if (PRUEBAS || visto) { fuera = true; el?.remove(); }
   else {
     el.querySelector('[data-splash=seguir]').onclick = quitar;
     el.querySelector('[data-splash=instalar]').onclick = () => { quitar(); Instalar.pedir(); };
@@ -65,7 +65,7 @@ const Splash = (() => {
   // Si el navegador lo permite más tarde: en el splash si sigue ahí; si no, aviso (solo en el visor)
   Instalar.alPoder(() => {
     if (!fuera) return void preguntar();
-    if (!ofrecido && !document.getElementById('menu-arbitro')) { ofrecido = true; Instalar.ofrecer(); }
+    if (!PRUEBAS && !ofrecido && !document.getElementById('menu-arbitro')) { ofrecido = true; Instalar.ofrecer(); }
   });
   return { listo() { setTimeout(() => preguntar() || pregunta || quitar(), Math.max(0, 2200 - (Date.now() - ini))); } };
 })();
