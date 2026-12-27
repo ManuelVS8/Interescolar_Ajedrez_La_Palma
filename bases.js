@@ -3,19 +3,11 @@
 const AUTORIZACION = `AUTORIZACIÓN. V Torneo Interescolar de Ajedrez La Palma
 
 Estimadas familias:
-El jueves 8 de abril de 2027 se celebrará en el CEIP Manuel Siurot el V Torneo Interescolar de Ajedrez La Palma, en el que su hijo o hija puede participar representando a [NOMBRE DEL CENTRO].
+El jueves 8 de abril de 2027 se celebrará en el CEIP Manuel Siurot el V Torneo Interescolar de Ajedrez La Palma. Su hijo/a ha sido seleccionado/a para representar a nuestro colegio.
 
-La participación implica la autorización para captar y difundir fotografías y vídeos del torneo, con el fin de dar publicidad al evento, en las webs, redes sociales y medios informativos de las entidades organizadoras, colaboradoras y participantes.
+La participación implica la autorización para difundir imágenes del evento en las webs, redes sociales y medios informativos, con el fin de darle publicidad, por parte de las entidades organizadoras, colaboradoras y participantes.
 
-El torneo se gestiona con una aplicación propia, en la que figurarán el nombre y primer apellido del alumnado participante. Los nombres se suprimirán de la aplicación tras la entrega de trofeos.
-
-Para ejercer sus derechos sobre estos datos e imágenes pueden dirigirse a [NOMBRE DEL CENTRO] o a correodelcole@ceipmanuelsiurot.es.
-
-Respondan antes del [FECHA]:
-¿Autoriza la participación de su hijo o hija en las condiciones indicadas?   SÍ / NO
-
-Nombre del alumno o alumna:
-Nombre del padre, madre o tutor/a legal:`;
+AUTORIZO la participación de mi hijo/a y el uso de sus imágenes exclusivamente para promocionar y difundir el evento.`;
 
 const BASES = [
   { id: 'organizacion', titulo: 'Organización', html: `
@@ -81,7 +73,7 @@ const BASES = [
     <ul><li>Todos los centros participantes reciben un trofeo, según su puesto en la clasificación final.</li>
     <li>La participación supone la aceptación de estas bases. La organización resolverá lo no previsto.</li></ul>` },
   { id: 'autorizacion', titulo: 'Autorización', html: `
-    <p>Mensaje para que cada centro lo envíe a las familias. Completen lo que va entre corchetes.</p>
+    <p>Mensaje para que cada centro lo envíe a las familias.</p>
     <p><button class="btn" data-copiar>Copiar mensaje</button></p>
     <div class="mensaje">${AUTORIZACION}</div>` }
 ];
