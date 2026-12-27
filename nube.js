@@ -7,7 +7,7 @@ const Nube = PRUEBAS ? (() => {
   /* Pruebas: todo se guarda solo en este dispositivo. No toca el torneo real */
   const CLAVE = 'interaj_pruebas';
   let memoria = null, oyente = null;
-  const leer = () => { let d = memoria; try { d = JSON.parse(localStorage.getItem(CLAVE)) || d; } catch (e) {} return Object.assign(torneoNuevo(), d); };
+  const leer = () => { let d = memoria; try { d = JSON.parse(localStorage.getItem(CLAVE)) || d; } catch (e) {} return corregir(Object.assign(torneoNuevo(), d)); };
   const avisar = () => oyente?.(leer(), { existe: true, cache: false, pendiente: false });
   const poner = d => { memoria = d; try { localStorage.setItem(CLAVE, JSON.stringify(d)); } catch (e) {} avisar(); return Promise.resolve(); };
   addEventListener('storage', e => { if (e.key === CLAVE) { memoria = null; avisar(); } });
@@ -33,7 +33,7 @@ const Nube = PRUEBAS ? (() => {
       return DOC.onSnapshot({ includeMetadataChanges: true }, s => {
         const info = { existe: s.exists, cache: s.metadata.fromCache, pendiente: s.metadata.hasPendingWrites };
         if (!s.exists && s.metadata.fromCache) return;              // aún no sabemos si hay datos
-        fn(s.exists ? Object.assign(torneoNuevo(), s.data()) : torneoNuevo(), info);
+        fn(s.exists ? corregir(Object.assign(torneoNuevo(), s.data())) : torneoNuevo(), info);
       }, error);
     },
     crear() { return DOC.set(torneoNuevo()); },

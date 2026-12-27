@@ -12,9 +12,9 @@ function torneoNuevo() {
     equipos: [
       eq('e1', 'CEIP Manuel Siurot', 'Siurot', 'logos/siurot.png', '#1f8a3b',
         ['Lucía Prado Vega', 'Hugo Marín Sol', 'Vera Campos Ríos', 'Bruno Lago Peña', 'Noa Serrano Gil', 'Izan Mora Luz']),
-      eq('e2', 'Colegio Ntra. Sra. del Carmen', 'Carmen', 'logos/carmen.png', '#6f9a1c',
+      eq('e2', 'Colegio Vedruna Ntra. Sra. del Carmen', 'Vedruna', 'logos/carmen.png', '#6f9a1c',
         ['Alma Rey Soto', 'Leo Navas Cruz', 'Sara Pino Valle', 'Enzo Duarte Mar', 'Julia Roca Díaz', 'Mario Luna Paz']),
-      eq('e3', 'Colegio Salesiano Sto. Domingo Savio', 'Salesiano', 'logos/salesiano.png', '#d6001c',
+      eq('e3', 'Colegio Salesianos Sto. Domingo Savio', 'Salesianos', 'logos/salesiano.png', '#d6001c',
         ['Pablo Arce Nieto', 'Carla Bosque León', 'Adrián Sierra Cano', 'Elsa Vidal Rubio', 'Marco Ferrer Ruiz', 'Inés Galán Mena']),
       eq('e4', 'CEIP Condado de Huelva', 'Condado', 'logos/condado.png', '#1d4ed8',
         ['Daniel Olmo Reina', 'Martina Cid Flores', 'Álex Puerto Lara', 'Claudia Mata Sanz', 'Gael Ortiz Vera', 'Lola Cuesta Mir'])
@@ -170,6 +170,13 @@ function tablaClasificacion(T, enlaces) {
       ${f.empatado ? '<small>Empate</small>' : f.criterio ? `<small>Desempate: ${esc(f.criterio)}</small>` : ''}</span>
       <span class="cifra"><b>${f.mp}</b><span>Puntos</span></span><span class="cifra"><b>${num(f.gp)}</b><span>Puntos por<br>tableros</span></span></${tag}>`;
   }).join('') + '</div>';
+}
+/* Nombres corregidos: se aplican también a los datos ya guardados */
+const CORREGIDOS = { 'Carmen': 'Vedruna', 'Salesiano': 'Salesianos',
+  'Colegio Ntra. Sra. del Carmen': 'Colegio Vedruna Ntra. Sra. del Carmen', 'Colegio Salesiano Sto. Domingo Savio': 'Colegio Salesianos Sto. Domingo Savio' };
+function corregir(t) {
+  t.equipos.forEach(e => { e.corto = CORREGIDOS[e.corto] || e.corto; e.nombre = CORREGIDOS[e.nombre] || e.nombre; });
+  return t;
 }
 const Nav = {
   pila: [{ p: 'inicio' }], pintar: null,

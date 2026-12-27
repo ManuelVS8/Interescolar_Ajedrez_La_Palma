@@ -33,12 +33,14 @@ const PANT = {
       const s = marcador(T, r, m, enc), a = equipo(T, enc[0]), b = equipo(T, enc[1]);
       let h = `<div class="caja"><div class="encuentro"><span class="eq">${logo(a)}${esc(a.corto)}</span><span class="res">${num(s.a)} – ${num(s.b)}</span><span class="eq">${logo(b)}${esc(b.corto)}</span></div>`;
       for (let i = 0; i < T.tableros; i++) {
-        const [w, n] = colores(enc, i).map(id => equipo(T, id)), k = `${r}-${m}-${i}`, res = T.resultados[k];
-        const op = (v, txt, cls = '') => `<button class="${cls} ${res === v ? 'on' : ''}" aria-pressed="${res === v}" data-acc="res" data-k="${k}" data-v="${v}">${txt}</button>`;
+        // Cada equipo en su lado; lo que se guarda sigue siendo blancas-negras
+        const ca = colores(enc, i)[0] === enc[0], k = `${r}-${m}-${i}`, res = T.resultados[k];
+        const g = v => ca ? v : ({ '1-0':'0-1', '0-1':'1-0', '+-':'-+', '-+':'+-' }[v] || v);
+        const op = (v, txt, cls = '') => `<button class="${cls} ${res === g(v) ? 'on' : ''}" aria-pressed="${res === g(v)}" data-acc="res" data-k="${k}" data-v="${g(v)}">${txt}</button>`;
         h += `<div class="mesa" style="grid-template-columns:22px 1fr 1fr"><b>${i + 1}</b>
-          <span class="jug"><i class="ficha"></i>${esc(w.jugadores[i])}<br><small class="gris">${esc(w.corto)}</small></span>
-          <span class="jug der">${esc(n.jugadores[i])}<i class="ficha n"></i><br><small class="gris">${esc(n.corto)}</small></span>
-          <div class="opciones">${op('1-0','1–0')}${op('=','½')}${op('0-1','0–1')}${op('+-','1–0 inc.','inc')}${op('-+','0–1 inc.','inc')}${op('--','0–0 inc.','inc')}</div></div>`;
+          <span class="jug"><i class="ficha ${ca ? '' : 'n'}"></i>${esc(a.jugadores[i])}</span>
+          <span class="jug der">${esc(b.jugadores[i])}<i class="ficha ${ca ? 'n' : ''}"></i></span>
+          <div class="opciones"><small class="lados"><span>Gana ${esc(a.corto)}</span><span>Tablas</span><span>Gana ${esc(b.corto)}</span></small>${op('1-0','1–0')}${op('=','½')}${op('0-1','0–1')}${op('+-','1–0 inc.','inc')}${op('-+','0–1 inc.','inc')}${op('--','0–0 inc.','inc')}</div></div>`;
       }
       return h + '</div>';
     }).join('') + `<div class="fila">${r > 0 ? `<button class="btn claro" data-ir="ronda" data-x="${r - 1}">Anterior</button>` : ''}${r < total - 1 ? `<button class="btn" data-ir="ronda" data-x="${r + 1}">Siguiente</button>` : ''}</div>`;
