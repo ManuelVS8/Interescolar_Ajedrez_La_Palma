@@ -111,7 +111,7 @@ function clasificacion(t) {
   const tabla = t.tableros;
   const criterios = [
     ['Puntos de encuentro', g => agrupar(g, f => f.mp)],
-    ['Puntos de partida', g => agrupar(g, f => f.gp)],
+    ['Puntos x tableros', g => agrupar(g, f => f.gp)],
     ['Resultado directo', directo],
     ['Sonneborn-Berger', g => agrupar(g, f => f.sb)],
     ['Cómputo por tableros', g => agrupar(g, f => f.tablero.reduce((s, v, i) => s + v * (i + 1), 0), false)]
@@ -168,7 +168,7 @@ function tablaClasificacion(T, enlaces) {
       <span class="nom"><b>${esc(e.corto)}</b><span class="carrera"><i style="width:${100 * f.gp / maximo}%;background:${esc(e.color)}"></i></span>
       <small class="balance"><span>${f.g} G</span><span>${f.e} E</span><span>${f.p} P</span></small>
       ${f.empatado ? '<small>Empate</small>' : f.criterio ? `<small>Desempate: ${esc(f.criterio)}</small>` : ''}</span>
-      <span class="cifra"><b>${f.mp}</b><span>Puntos</span></span><span class="cifra"><b>${num(f.gp)}</b><span>Partidas</span></span></${tag}>`;
+      <span class="cifra"><b>${f.mp}</b><span>Puntos</span></span><span class="cifra"><b>${num(f.gp)}</b><span>Puntos x<br>tableros</span></span></${tag}>`;
   }).join('') + '</div>';
 }
 const Nav = {
