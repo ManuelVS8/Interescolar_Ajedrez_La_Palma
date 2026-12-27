@@ -1,7 +1,7 @@
 # Torneo Interescolar de Ajedrez La Palma
 
-- **Público:** https://manuelvs8.github.io/interescolar_ajedrez_la_palma/
-- **Árbitro:** https://manuelvs8.github.io/interescolar_ajedrez_la_palma/admin.html
+- **Público:** https://manuelvs8.github.io/Interescolar_Ajedrez_La_Palma/
+- **Árbitro:** https://manuelvs8.github.io/Interescolar_Ajedrez_La_Palma/admin.html
 
 | Archivo | Para qué |
 |---|---|
