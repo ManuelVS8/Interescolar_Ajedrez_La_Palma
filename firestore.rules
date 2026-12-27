@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Solo quien tenga ficha en /arbitros/{uid} puede escribir. Las fichas se crean desde la consola.
+    function esArbitro() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/arbitros/$(request.auth.uid));
+    }
+
+    match /arbitros/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /torneo/{id} {
+      allow read: if true;
+      allow create: if esArbitro() && id == 'actual';
+      // En modo pruebas se puede cambiar todo. En modo oficial no se puede
+      // volver a pruebas ni repetir o borrar un sorteo ya hecho.
+      allow update: if esArbitro() && (
+        resource.data.get('oficial', false) != true
+        || (request.resource.data.get('oficial', false) == true
+            && (resource.data.get('sorteo', null) == null
+                || request.resource.data.get('sorteo', null) == resource.data.get('sorteo', null)))
+      );
+      allow delete: if esArbitro() && resource.data.get('oficial', false) != true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
