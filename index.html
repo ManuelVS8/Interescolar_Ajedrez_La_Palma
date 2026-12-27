@@ -31,6 +31,7 @@
 <header><div class="cab">
   <img class="marca" src="iconos/icono.svg" alt="">
   <div class="txt"><h1 id="titulo">Torneo Interescolar de Ajedrez La Palma</h1><p id="sub"></p></div>
+  <a class="instalar" id="alpanel" href="admin.html" hidden>Panel</a>
   <button class="instalar" id="instalar" hidden>Instalar</button>
 </div></header>
 <nav><div id="menu"></div></nav>
@@ -54,16 +55,7 @@ let T = torneoNuevo(), listo = false;
 const PANT = {
   inicio() {
     if (!T.sorteo) return `<div class="caja centro"><p><b>El sorteo aún no se ha celebrado</b></p></div><img class="cartel" src="cartel.jpg" alt="Cartel del torneo">`;
-    const pr = progreso(T), maximo = T.tableros * calendario(T).length;
-    return `<h2>${pr.fin ? 'Clasificación final' : 'Clasificación en directo'}</h2><div class="caja tabla">` + clasificacion(T).map(f => {
-      const e = equipo(T, f.id);
-      return `<button class="clasif ${f.pos === 1 && pr.hechos ? 'p1' : ''}" data-ir="equipo" data-x="${f.id}">
-        <span class="pos">${f.pos}</span>${logo(e)}
-        <span class="nom"><b>${esc(e.corto)}</b><span class="carrera"><i style="width:${100 * f.gp / maximo}%;background:${esc(e.color)}"></i></span>
-        <small class="balance"><span>${f.g} G</span><span>${f.e} E</span><span>${f.p} P</span></small>
-        ${f.empatado ? '<small>Empate</small>' : f.criterio ? `<small>Desempate: ${esc(f.criterio)}</small>` : ''}</span>
-        <span class="cifra"><b>${f.mp}</b><span>Puntos</span></span><span class="cifra"><b>${num(f.gp)}</b><span>Partidas</span></span></button>`;
-    }).join('') + `</div><div class="fila"><button class="btn claro" data-sorteo>Ver sorteo</button></div>`;
+    return tablaClasificacion(T, true) + `<div class="fila"><button class="btn claro" data-sorteo>Ver sorteo</button></div>`;
   },
   rondas() {
     const cal = calendario(T);
@@ -128,6 +120,7 @@ const PANT = {
 };
 
 function pintar(v) {
+  try { $('#alpanel').hidden = !localStorage.getItem('interaj_arbitro'); } catch (e) {}
   $('#titulo').textContent = T.titulo;
   $('#sub').textContent = new Date(T.fecha + 'T12:00').toLocaleDateString('es-ES', { day:'numeric', month:'long', year:'numeric' }) + ' · ' + T.lugar;
   const base = { encuentro:'rondas', equipo:'equipos' }[v.p] || v.p;

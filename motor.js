@@ -160,6 +160,18 @@ const logo = (e, cls = '') => e.logo ? `<img class="logo ${cls}" src="${esc(e.lo
   : `<span class="logo sin ${cls}" style="background:${esc(e.color)}">${esc(e.corto.slice(0, 1))}</span>`;
 
 /* Navegación: Atrás retrocede pantalla a pantalla; con una ventana abierta, solo la cierra */
+function tablaClasificacion(T, enlaces) {
+  const pr = progreso(T), maximo = T.tableros * calendario(T).length, tag = enlaces ? 'button' : 'div';
+  return `<h2>${pr.fin ? 'Clasificación final' : 'Clasificación en directo'}</h2><div class="caja tabla">` + clasificacion(T).map(f => {
+    const e = equipo(T, f.id);
+    return `<${tag} class="clasif ${f.pos === 1 && pr.hechos ? 'p1' : ''}" ${enlaces ? `data-ir="equipo" data-x="${f.id}"` : ''}>
+      <span class="pos">${f.pos}</span>${logo(e)}
+      <span class="nom"><b>${esc(e.corto)}</b><span class="carrera"><i style="width:${100 * f.gp / maximo}%;background:${esc(e.color)}"></i></span>
+      <small class="balance"><span>${f.g} G</span><span>${f.e} E</span><span>${f.p} P</span></small>
+      ${f.empatado ? '<small>Empate</small>' : f.criterio ? `<small>Desempate: ${esc(f.criterio)}</small>` : ''}</span>
+      <span class="cifra"><b>${f.mp}</b><span>Puntos</span></span><span class="cifra"><b>${num(f.gp)}</b><span>Partidas</span></span></${tag}>`;
+  }).join('') + '</div>';
+}
 const Nav = {
   pila: [{ p: 'inicio' }], pintar: null,
   iniciar(pintar) {

@@ -87,6 +87,9 @@ const PANT = {
       return h + '</div>';
     }).join('') + `<div class="fila">${r > 0 ? `<button class="btn claro" data-ir="ronda" data-x="${r - 1}">Anterior</button>` : ''}${r < total - 1 ? `<button class="btn" data-ir="ronda" data-x="${r + 1}">Siguiente</button>` : ''}</div>`;
   },
+  clasificacion() {
+    return T.sorteo ? tablaClasificacion(T) : '<div class="caja centro">El sorteo aún no se ha celebrado</div>';
+  },
   equipos() {
     const libre = !T.sorteo;
     return `<div class="rejilla">` + T.equipos.map(e => `<button class="caja clasif" data-ir="equipo" data-x="${e.id}">${logo(e)}<span class="nom"><b>${esc(e.nombre)}</b></span></button>`).join('') + '</div>' +
@@ -133,7 +136,7 @@ function pintar(v) {
     return;
   }
   const base = { ronda:'inicio', equipo:'equipos' }[v.p] || v.p;
-  $('#menu').innerHTML = [['inicio','Rondas'],['equipos','Equipos'],['ajustes','Ajustes']].map(([p, t]) => `<button class="${p === base ? 'on' : ''}" data-ir="${p}">${icono(p)}${t}</button>`).join('') +
+  $('#menu').innerHTML = [['inicio','Rondas','rondas'],['clasificacion','Clasificación','inicio'],['equipos','Equipos','equipos'],['ajustes','Ajustes','ajustes']].map(([p, t, i]) => `<button class="${p === base ? 'on' : ''}" data-ir="${p}">${icono(i)}${t}</button>`).join('') +
     `<button data-acc="visor">${icono('visor')}Visor</button>`;
   $('#main').innerHTML = PANT[v.p](v.x);
 }
@@ -199,7 +202,10 @@ const ACC = {
     } }]);
   },
   salir() {
-    Ventana.abrir('<h2>¿Salir?</h2>', [{ txt:'No', cls:'claro' }, { txt:'Salir', cls:'rojo', fn: () => auth.signOut() }]);
+    Ventana.abrir('<h2>¿Salir?</h2>', [{ txt:'No', cls:'claro' }, { txt:'Salir', cls:'rojo', fn() {
+      try { localStorage.removeItem('interaj_arbitro'); } catch (e) {}
+      auth.signOut();
+    } }]);
   },
   ojo(b) {
     const c = $('#clave'), ver = c.type === 'password';
@@ -228,8 +234,18 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-acc]');
   if (a) return ACC[a.dataset.acc](a);
   const b = e.target.closest('[data-ir]');
-  if (b) Nav.ir(b.dataset.ir, b.dataset.x);
+  if (b) return b.dataset.ir === 'ronda' ? abrirRonda(b.dataset.x) : Nav.ir(b.dataset.ir, b.dataset.x);
 });
+function abrirRonda(x) {
+  const r = Number(x), v = Nav.actual(), ir = () => Nav.ir('ronda', x);
+  if (v.p === 'ronda' && r < Number(v.x)) return ir();          // volver atrás no avisa
+  const faltan = calendario(T).slice(0, r).map((ronda, k) => ({ k, n: ronda.length * T.tableros - ronda.reduce((s, enc, m) => s + marcador(T, k, m, enc).hechos, 0) })).find(f => f.n);
+  if (!faltan) return ir();
+  Ventana.abrir(`<h2>Faltan resultados</h2><p>Ronda ${faltan.k + 1}: ${faltan.n} sin escribir.</p>`, [
+    { txt: 'Seguir', cls: 'claro', fn: ir },
+    { txt: 'Completar', fn: () => Nav.ir('ronda', String(faltan.k)) }
+  ]);
+}
 document.addEventListener('change', e => {
   const x = e.target, d = x.dataset;
   if (x.id === 'fLogo') {
@@ -285,6 +301,7 @@ auth.onAuthStateChanged(async u => {
     try { permiso = (await db.collection('arbitros').doc(u.uid).get()).exists; }
     catch (e) { toast('Sin conexión: no se puede comprobar el acceso'); }
     usuario = u;
+    try { permiso ? localStorage.setItem('interaj_arbitro', '1') : localStorage.removeItem('interaj_arbitro'); } catch (e) {}
     if (permiso) parar = Nube.escuchar(recibir, () => aviso('No se han podido cargar los datos'));
   }
   repintar();
