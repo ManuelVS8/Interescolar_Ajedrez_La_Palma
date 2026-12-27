@@ -57,8 +57,8 @@ nav button.on svg{background:var(--noche);color:var(--oro)}
 .balance{display:flex;gap:10px;flex-wrap:wrap}
 .cifra{text-align:center;min-width:40px}
 .cifra b{display:block;font:800 1.5rem/1.1 var(--titulos)}
-.cifra+.cifra b{font-weight:500;color:var(--gris);font-size:1.25rem}
-.cifra span{font-size:.68rem;color:var(--gris)}
+.cifra+.cifra b{font-weight:500;color:var(--gris)}
+.cifra span{display:block;font-size:.68rem;line-height:1.25;min-height:2.5em;white-space:nowrap;color:var(--gris)}
 
 .encuentro{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;font-weight:800}
 .encuentro .res{font:800 1.7rem var(--titulos);white-space:nowrap;background:var(--noche);color:var(--blanco);border-radius:12px;padding:4px 12px;min-width:80px}
