@@ -11,8 +11,8 @@ const BASES = [
   { id: 'inscripcion', titulo: 'Participantes', html: `
     <ul><li>Alumnado de Primaria de los centros de La Palma del Condado.</li>
     <li>Cada centro presenta un equipo de 6 jugadores, ordenados por fuerza de juego. El orden de las mesas no cambia durante el torneo.</li>
-    <li><b>Inscripción:</b> hasta el viernes 2 de abril de 2027, con nombre y apellidos de los jugadores, a <a href="mailto:correodelcole@ceipmanuelsiurot.es">correodelcole@ceipmanuelsiurot.es</a>.</li>
-    <li>Cada centro debe contar con la autorización de las familias para publicar el nombre de su alumnado.</li></ul>` },
+    <li><b>Inscripción:</b> hasta el viernes 2 de abril de 2027, con nombre y primer apellido de los jugadores, a <a href="mailto:correodelcole@ceipmanuelsiurot.es">correodelcole@ceipmanuelsiurot.es</a>.</li>
+    <li>Con la inscripción, cada centro confirma que dispone de las autorizaciones familiares (apartado de protección de datos e imagen).</li></ul>` },
   { id: 'formato', titulo: 'Formato y ritmo', html: `
     <ul><li>Liga por equipos a doble vuelta: cada centro se enfrenta dos veces a todos los demás, cambiando los colores.</li>
     <li>En cada encuentro, los colores se alternan por mesas.</li>
@@ -54,6 +54,12 @@ const BASES = [
     <li>Los jugadores se saludan al empezar y al terminar.</li>
     <li>Acompañantes y profesorado no pueden intervenir ni hacer indicaciones durante las partidas.</li>
     <li>El mal uso o deterioro intencionado del material supone la expulsión del jugador.</li></ul>` },
+  { id: 'datos', titulo: 'Datos e imagen', html: `
+    <ul><li>El torneo se gestiona con una aplicación informática propia, en la que la organización registra el nombre y primer apellido del alumnado participante, con la autorización de sus familias.</li>
+    <li>El enlace de seguimiento se facilita a los responsables de cada centro.</li>
+    <li>Tras la entrega de trofeos, los nombres se suprimen de la aplicación.</li>
+    <li>La difusión de fotografías y vídeos para la promoción del evento requiere autorización expresa de las familias. No concederla no impide participar.</li>
+    <li>Cada centro recaba y custodia las autorizaciones de su alumnado y comunica a la organización quién no puede aparecer en imágenes.</li></ul>` },
   { id: 'premios', titulo: 'Premios', html: `
     <ul><li>Todos los centros participantes reciben un trofeo, según su puesto en la clasificación final.</li>
     <li>La participación supone la aceptación de estas bases. La organización resolverá lo no previsto.</li></ul>` }

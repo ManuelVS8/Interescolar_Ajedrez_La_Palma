@@ -98,7 +98,7 @@ const PANT = {
     return `<div class="caja centro">${logo(e, 'g')}<div class="fila"><label class="btn claro" style="color:var(--azul)">Logo<input type="file" accept="image/*" id="fLogo" data-id="${e.id}" hidden></label></div></div>
       <div class="caja"><label>Nombre<input type="text" data-campo="nombre" data-id="${e.id}" value="${esc(e.nombre)}"></label>
       <label>Nombre corto<input type="text" maxlength="14" data-campo="corto" data-id="${e.id}" value="${esc(e.corto)}"></label></div>
-      <div class="caja">${Array.from({ length: T.tableros }, (_, i) => `<label>Mesa ${i + 1}<input type="text" data-jug="${i}" data-id="${e.id}" value="${esc(e.jugadores[i] || '')}"></label>`).join('')}</div>
+      <div class="caja">${Array.from({ length: T.tableros }, (_, i) => `<label>Mesa ${i + 1}<input type="text" placeholder="Nombre y primer apellido" data-jug="${i}" data-id="${e.id}" value="${esc(e.jugadores[i] || '')}"></label>`).join('')}</div>
       ${!T.sorteo && T.equipos.length > 3 ? `<div class="fila"><button class="btn rojo" data-acc="baja" data-id="${e.id}">Quitar equipo</button></div>` : ''}`;
   },
   ajustes() {
@@ -111,6 +111,7 @@ const PANT = {
       <label>Recreo<input type="time" data-aj="recreo" value="${esc(T.recreo[0])}"></label></div></div>
       <div class="caja centro">${T.oficial ? '<h2>Torneo oficial</h2><p class="gris">El sorteo no se puede repetir.</p>'
         : '<h2>Modo pruebas</h2><p class="gris">Puedes sortear y borrar las veces que quieras.</p><div class="fila"><button class="btn" data-acc="borrar">Borrar pruebas</button><button class="btn rojo" data-acc="oficial">Empezar torneo</button></div>'}</div>
+      <div class="fila"><button class="btn rojo" data-acc="vaciar">Borrar torneo</button></div>
       <div class="fila"><button class="btn claro" data-acc="csv">Descargar resultados</button><button class="btn claro" data-acc="salir">Salir</button></div>
       <p class="gris" style="text-align:center">${esc(usuario.email)}</p>`;
   }
@@ -189,6 +190,12 @@ const ACC = {
   oficial() {
     Ventana.abrir('<h2>¿Empezar el torneo oficial?</h2><p>Se borran las pruebas. Después <b>no se puede volver atrás</b> ni repetir el sorteo.</p>', [{ txt:'No', cls:'claro' }, { txt:'Empezar', cls:'rojo', fn() {
       guardar({ oficial: true, sorteo: null, resultados: {}, desempate: null }); toast('Torneo oficial');
+    } }]);
+  },
+  vaciar() {
+    Ventana.abrir('<h2>¿Borrar el torneo?</h2><p>Se borran nombres, sorteo y resultados. <b>No se puede recuperar.</b></p>', [{ txt:'No', cls:'claro' }, { txt:'Borrar', cls:'rojo', fn() {
+      T.equipos.forEach(e => e.jugadores = Array(T.tableros).fill(''));
+      guardar({ equipos: T.equipos, oficial: false, sorteo: null, resultados: {}, desempate: null }); toast('Torneo borrado');
     } }]);
   },
   salir() {
