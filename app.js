@@ -10,30 +10,63 @@ const ICONOS = {
 };
 const icono = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[n]}"/></svg>`;
 
-/* Splash: se ve al abrir la app (una vez por sesión) y se va cuando hay datos */
-const Splash = (() => {
-  const el = document.getElementById('splash'), ini = Date.now();
-  let visto = false;
-  try { visto = !!sessionStorage.getItem('interaj_splash'); sessionStorage.setItem('interaj_splash', '1'); } catch (e) {}
-  const quitar = () => el.classList.add('fuera');
-  if (visto) el.remove(); else { setTimeout(quitar, 5000); el.addEventListener('click', quitar); }
-  return { listo() { setTimeout(quitar, Math.max(0, 1800 - (Date.now() - ini))); } };
-})();
-
 /* Instalar: diálogo nativo de Chrome o Edge; en iPhone, instrucciones */
 const Instalar = (() => {
   const b = document.getElementById('instalar');
   const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  let promesa = null;
-  if (!app && iphone) b.hidden = false;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); promesa = e; if (!app) b.hidden = false; });
-  addEventListener('appinstalled', () => { b.hidden = true; promesa = null; });
-  b.addEventListener('click', async () => {
-    if (promesa) { promesa.prompt(); await promesa.userChoice; promesa = null; b.hidden = true; return; }
+  let promesa = null, aviso = null, cambia = () => {};
+  const puede = () => !app && (!!promesa || iphone);
+  const pintar = () => { b.hidden = !puede(); if (!puede()) { aviso?.remove(); aviso = null; } };
+  async function pedir() {                       // se llama directamente desde un toque
+    if (promesa) { const p = promesa; promesa = null; p.prompt(); await p.userChoice; pintar(); return; }
     if (iphone) Ventana.abrir('<h2>Instalar en el iPhone</h2><p>Abre esta página en Safari, toca <b>Compartir</b> y elige <b>Añadir a pantalla de inicio</b>.</p>', [{ txt: 'Vale' }]);
+  }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); promesa = e; pintar(); cambia(); });
+  addEventListener('appinstalled', () => { promesa = null; b.hidden = true; aviso?.remove(); });
+  b.addEventListener('click', pedir);
+  pintar();
+  return {
+    puede, pedir, app, get disponible() { return !!promesa; },
+    alPoder(fn) { cambia = fn; },
+    /* Aviso abajo, para la primera visita: Chrome tarda unos 30 s en permitir instalar */
+    ofrecer() {
+      if (aviso || !puede()) return;
+      aviso = document.createElement('div'); aviso.id = 'oferta';
+      aviso.innerHTML = '<b>Instala la app del torneo</b><span><button class="btn claro">Ahora no</button><button class="btn">Instalar</button></span>';
+      const [no, si] = aviso.querySelectorAll('button');
+      no.onclick = () => { aviso.remove(); };
+      si.onclick = () => { aviso.remove(); pedir(); };
+      document.body.appendChild(aviso);
+    }
+  };
+})();
+
+/* Splash: al abrir la app (una vez por sesión). Si se puede instalar, pregunta; si no, pasa solo */
+const Splash = (() => {
+  const el = document.getElementById('splash'), ini = Date.now();
+  let visto = false, fuera = false, pregunta = false, ofrecido = false;
+  try { visto = !!sessionStorage.getItem('interaj_splash'); sessionStorage.setItem('interaj_splash', '1'); } catch (e) {}
+  const quitar = () => { fuera = true; el.classList.add('fuera'); };
+  const preguntar = () => {
+    if (fuera || pregunta || !Instalar.puede()) return false;
+    pregunta = ofrecido = true;
+    el.querySelector('.entrada').hidden = false;
+    return true;
+  };
+  if (visto) { fuera = true; el.remove(); }
+  else {
+    el.querySelector('[data-splash=seguir]').onclick = quitar;
+    el.querySelector('[data-splash=instalar]').onclick = () => { quitar(); Instalar.pedir(); };
+    el.addEventListener('click', () => { if (!pregunta) quitar(); });
+    setTimeout(() => preguntar() || pregunta || quitar(), 3000);
+  }
+  // Si el navegador lo permite más tarde: en el splash si sigue ahí; si no, aviso (solo en el visor)
+  Instalar.alPoder(() => {
+    if (!fuera) return void preguntar();
+    if (!ofrecido && !document.getElementById('menu-arbitro')) { ofrecido = true; Instalar.ofrecer(); }
   });
-  return { get disponible() { return !!promesa; }, app };
+  return { listo() { setTimeout(() => preguntar() || pregunta || quitar(), Math.max(0, 2200 - (Date.now() - ini))); } };
 })();
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
