@@ -26,15 +26,23 @@ const Nube = PRUEBAS ? (() => {
     appId: '1:980205393527:web:ae3dff13071c3734c11872'
   });
   const db = firebase.firestore(), DOC = db.collection('torneo').doc('actual');
+  // Copia en el dispositivo: lo anotado sin conexión se conserva aunque se cierre la app
+  db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
   return {
     db,
     /* fn(torneo, info): info.existe, info.cache (sin conexión), info.pendiente (sin enviar) */
     escuchar(fn, error) {
-      return DOC.onSnapshot({ includeMetadataChanges: true }, s => {
+      let espera;
+      const parar = DOC.onSnapshot({ includeMetadataChanges: true }, s => {
+        clearTimeout(espera);
         const info = { existe: s.exists, cache: s.metadata.fromCache, pendiente: s.metadata.hasPendingWrites };
-        if (!s.exists && s.metadata.fromCache) return;              // aún no sabemos si hay datos
-        fn(s.exists ? corregir(Object.assign(torneoNuevo(), s.data())) : torneoNuevo(), info);
+        if (!s.exists && info.cache) return;                          // aún no sabemos si hay datos
+        const t = s.exists ? corregir(Object.assign(torneoNuevo(), s.data())) : torneoNuevo();
+        // Al abrir llega antes la copia local: solo es «sin conexión» si el servidor no responde
+        if (info.cache) espera = setTimeout(() => fn(t, info), 3000);
+        fn(t, Object.assign({}, info, { cache: false }));
       }, error);
+      return () => { clearTimeout(espera); parar(); };
     },
     crear() { return DOC.set(torneoNuevo()); },
     cambiar(c) { return DOC.update(c); },
