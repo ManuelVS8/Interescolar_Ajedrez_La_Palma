@@ -174,6 +174,10 @@ const Nav = {
     pintar(this.actual());
   },
   actual() { return this.pila[this.pila.length - 1]; },
+  cambiar(p, x) {                          // pasar página sin añadir un paso al botón Atrás
+    this.pila[this.pila.length - 1] = { p, x };
+    this.pintar(this.actual()); scrollTo(0, 0);
+  },
   ir(p, x) {
     const i = this.pila.findIndex(q => q.p === p && q.x === x);
     if (i === this.pila.length - 1) return;
