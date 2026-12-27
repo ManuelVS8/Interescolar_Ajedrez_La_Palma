@@ -9,6 +9,8 @@
 | `admin.html` | Panel del árbitro (con correo y contraseña) |
 | `motor.js` | Emparejamientos Berger, puntos y desempates |
 | `nube.js` | Conexión con Firebase |
+| `app.js`, `sw.js`, `manifest.json` | Pantalla de inicio, instalación y uso con mal wifi |
+| `iconos/`, `fuentes/` | Icono, imagen para WhatsApp y tipografías |
 | `firestore.rules` | Reglas de seguridad (ya publicadas) |
 | `hoja-calculo.gs` | Copia automática a Google Sheets |
 

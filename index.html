@@ -2,26 +2,48 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Torneo Interescolar La Palma</title>
-<link rel="icon" href="logos/club.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Torneo Interescolar de Ajedrez La Palma</title>
+<meta name="description" content="Clasificación en directo. 8 de abril de 2027, CEIP Manuel Siurot.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="V Torneo Interescolar de Ajedrez La Palma">
+<meta property="og:description" content="Clasificación en directo. 8 de abril de 2027, CEIP Manuel Siurot.">
+<meta property="og:url" content="https://manuelvs8.github.io/Interescolar_Ajedrez_La_Palma/">
+<meta property="og:image" content="https://manuelvs8.github.io/Interescolar_Ajedrez_La_Palma/iconos/portada.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d2269">
+<meta name="apple-mobile-web-app-title" content="Ajedrez LP">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="icon" href="iconos/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="tablero"><i></i><i></i><i></i><i></i><i></i><i></i><img src="iconos/caballo.svg" alt=""></div>
+  <strong>Torneo Interescolar de Ajedrez</strong><span>La Palma del Condado, 8 de abril de 2027</span>
+  <small>Creado por Manuel J. Ventura</small>
+</div>
 <header><div class="cab">
-  <div><h1 id="titulo"></h1><p id="sub"></p></div>
+  <img class="marca" src="iconos/icono.svg" alt="">
+  <div class="txt"><h1 id="titulo">Torneo Interescolar de Ajedrez La Palma</h1><p id="sub"></p></div>
+  <button class="instalar" id="instalar" hidden>Instalar</button>
 </div></header>
 <nav><div id="menu"></div></nav>
 <div id="aviso" class="aviso" hidden></div>
 <main id="main"><p class="gris" style="text-align:center">Cargando…</p></main>
 <footer>
   <div class="logos"><img src="logos/siurot.png" alt="CEIP Manuel Siurot"><img src="logos/club.png" alt="Club Deportivo Ajedrez La Palma"><img src="logos/deportes.png" alt="Concejalía de Deportes"></div>
-  Creado por Manuel J. Ventura
+  Creado por Manuel J. Ventura<br><a href="admin.html">Soy árbitro</a>
 </footer>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
 <script src="motor.js"></script>
 <script src="nube.js"></script>
+<script src="app.js"></script>
 <script>
 'use strict';
 const TXT = { inicio:'Clasificación', rondas:'Rondas', equipos:'Equipos', programa:'Programa' };
@@ -29,20 +51,21 @@ let T = torneoNuevo(), listo = false;
 
 const PANT = {
   inicio() {
-    if (!T.sorteo) return `<div class="caja" style="text-align:center"><p><b>El sorteo aún no se ha celebrado</b></p></div><img class="cartel" src="cartel.jpg" alt="Cartel del torneo">`;
-    const pr = progreso(T);
-    return `<h2>${pr.fin ? 'Clasificación final' : 'Clasificación provisional'}</h2>` + clasificacion(T).map(f => {
+    if (!T.sorteo) return `<div class="caja centro"><p><b>El sorteo aún no se ha celebrado</b></p></div><img class="cartel" src="cartel.jpg" alt="Cartel del torneo">`;
+    const pr = progreso(T), maximo = T.tableros * calendario(T).length;
+    return `<h2>${pr.fin ? 'Clasificación final' : 'Clasificación en directo'}</h2><div class="caja tabla">` + clasificacion(T).map(f => {
       const e = equipo(T, f.id);
-      return `<button class="caja clasif ${f.pos === 1 && pr.hechos ? 'p1' : ''}" data-ir="equipo" data-x="${f.id}">
+      return `<button class="clasif ${f.pos === 1 && pr.hechos ? 'p1' : ''}" data-ir="equipo" data-x="${f.id}">
         <span class="pos">${f.pos}</span>${logo(e)}
-        <span class="nom"><b>${esc(e.corto)}</b><small>J ${f.pj} · G ${f.g} · E ${f.e} · P ${f.p}</small>
-        ${f.empatado ? `<small> · Empate</small>` : f.criterio ? `<small><br>Desempate: ${esc(f.criterio)}</small>` : ''}</span>
+        <span class="nom"><b>${esc(e.corto)}</b><span class="carrera"><i style="width:${100 * f.gp / maximo}%;background:${esc(e.color)}"></i></span>
+        <small class="balance"><span>${f.g} G</span><span>${f.e} E</span><span>${f.p} P</span></small>
+        ${f.empatado ? '<small>Empate</small>' : f.criterio ? `<small>Desempate: ${esc(f.criterio)}</small>` : ''}</span>
         <span class="cifra"><b>${f.mp}</b><span>Puntos</span></span><span class="cifra"><b>${num(f.gp)}</b><span>Partidas</span></span></button>`;
-    }).join('') + `<div class="fila"><button class="btn claro" data-sorteo>Ver sorteo</button></div>`;
+    }).join('') + `</div><div class="fila"><button class="btn claro" data-sorteo>Ver sorteo</button></div>`;
   },
   rondas() {
     const cal = calendario(T);
-    if (!cal.length) return `<div class="caja" style="text-align:center">El sorteo aún no se ha celebrado</div>`;
+    if (!cal.length) return `<div class="caja centro">El sorteo aún no se ha celebrado</div>`;
     return cal.map((ronda, r) => `<h2>Ronda ${r + 1} <span class="gris">${esc(T.horas[r] || '')}</span></h2>` + ronda.map((enc, m) => {
       const x = marcador(T, r, m, enc), a = equipo(T, enc[0]), b = equipo(T, enc[1]);
       return `<button class="caja encuentro clasif" style="display:grid" data-ir="encuentro" data-x="${r}-${m}">
@@ -77,7 +100,7 @@ const PANT = {
         const v = { '1-0':[1,0], '+-':[1,0], '0-1':[0,1], '-+':[0,1], '=':[.5,.5] }[res];
         if (v) pts[i] += v[w ? 0 : 1]; });
     }));
-    return `<div class="caja" style="text-align:center">${logo(e, 'g')}<h2>${esc(e.nombre)}</h2></div><div class="caja"><table><tr><th>Mesa</th><th></th><th>Puntos</th></tr>` +
+    return `<div class="caja centro">${logo(e, 'g')}<h2>${esc(e.nombre)}</h2></div><div class="caja"><table><tr><th>Mesa</th><th></th><th>Puntos</th></tr>` +
       pts.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(e.jugadores[i])}</td><td><b>${num(p)}</b></td></tr>`).join('') + '</table></div>';
   },
   programa() {
@@ -98,7 +121,7 @@ function pintar(v) {
   $('#titulo').textContent = T.titulo;
   $('#sub').textContent = new Date(T.fecha + 'T12:00').toLocaleDateString('es-ES', { day:'numeric', month:'long', year:'numeric' }) + ' · ' + T.lugar;
   const base = { encuentro:'rondas', equipo:'equipos' }[v.p] || v.p;
-  $('#menu').innerHTML = Object.keys(TXT).map(p => `<button class="${p === base ? 'on' : ''}" data-ir="${p}">${TXT[p]}</button>`).join('');
+  $('#menu').innerHTML = Object.keys(TXT).map(p => `<button class="${p === base ? 'on' : ''}" data-ir="${p}">${icono(p)}${TXT[p]}</button>`).join('');
   if (listo) $('#main').innerHTML = PANT[v.p](v.x);
 }
 
@@ -127,11 +150,11 @@ document.addEventListener('click', e => {
 const aviso = txt => { $('#aviso').textContent = txt; $('#aviso').hidden = !txt; };
 Nube.escuchar((nuevo, info) => {
   const antes = T.sorteo?.ts, primera = !listo;
-  T = nuevo; listo = true; pintar(Nav.actual());
+  T = nuevo; listo = true; pintar(Nav.actual()); Splash.listo();
   aviso(info.cache ? 'Sin conexión: puede que no veas lo último' : !T.oficial && info.existe ? 'Modo pruebas' : '');
   if (!primera && T.sorteo && T.sorteo.ts !== antes) verSorteo();
   if (antes && !T.sorteo) Ventana.cerrar();
-}, () => aviso('No se han podido cargar los datos. Recarga la página.'));
+}, () => { Splash.listo(); aviso('No se han podido cargar los datos. Recarga la página.'); });
 Nav.iniciar(pintar);
 </script>
 </body>

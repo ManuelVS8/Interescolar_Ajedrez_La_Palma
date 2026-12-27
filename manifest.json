@@ -1,0 +1,18 @@
+{
+  "id": "./index.html",
+  "name": "Torneo de Ajedrez La Palma",
+  "short_name": "Ajedrez LP",
+  "description": "Clasificación en directo del Torneo Interescolar de Ajedrez La Palma",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d2269",
+  "theme_color": "#1d2269",
+  "icons": [
+    { "src": "iconos/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "iconos/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Panel del árbitro", "short_name": "Árbitro", "url": "./admin.html", "icons": [{ "src": "iconos/icon-192.png", "sizes": "192x192" }] }]
+}

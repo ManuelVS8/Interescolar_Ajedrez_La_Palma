@@ -2,13 +2,36 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Árbitro · Torneo La Palma</title>
-<link rel="icon" href="logos/club.png">
+<meta name="description" content="Clasificación en directo. 8 de abril de 2027, CEIP Manuel Siurot.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="V Torneo Interescolar de Ajedrez La Palma">
+<meta property="og:description" content="Clasificación en directo. 8 de abril de 2027, CEIP Manuel Siurot.">
+<meta property="og:url" content="https://manuelvs8.github.io/Interescolar_Ajedrez_La_Palma/admin.html">
+<meta property="og:image" content="https://manuelvs8.github.io/Interescolar_Ajedrez_La_Palma/iconos/portada.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d2269">
+<meta name="apple-mobile-web-app-title" content="Ajedrez LP">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="icon" href="iconos/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<header><div class="cab"><div><h1>Panel del árbitro</h1><p id="sub"></p></div></div></header>
+<div id="splash" aria-hidden="true">
+  <div class="tablero"><i></i><i></i><i></i><i></i><i></i><i></i><img src="iconos/caballo.svg" alt=""></div>
+  <strong>Torneo Interescolar de Ajedrez</strong><span>La Palma del Condado, 8 de abril de 2027</span>
+  <small>Creado por Manuel J. Ventura</small>
+</div>
+<header><div class="cab">
+  <img class="marca" src="iconos/icono.svg" alt="">
+  <div class="txt"><h1>Panel del árbitro</h1><p id="sub"></p></div>
+  <button class="instalar" id="instalar" hidden>Instalar</button>
+</div></header>
 <nav><div id="menu"></div></nav>
 <div id="aviso" class="aviso" hidden></div>
 <main id="main"><p class="gris" style="text-align:center">Cargando…</p></main>
@@ -18,6 +41,7 @@
 <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
 <script src="motor.js"></script>
 <script src="nube.js"></script>
+<script src="app.js"></script>
 <script>
 'use strict';
 let T = torneoNuevo(), listo = false;
@@ -32,7 +56,7 @@ const guardarEquipos = () => guardar({ equipos: T.equipos });
 const PANT = {
   inicio() {
     const cal = calendario(T), pr = progreso(T);
-    if (!T.sorteo) return `<div class="caja" style="text-align:center"><h2>Sorteo</h2>
+    if (!T.sorteo) return `<div class="caja centro"><h2>Sorteo</h2>
       <p>${T.equipos.length} equipos · ${T.tableros} mesas</p>
       <div class="fila"><button class="btn rojo" data-acc="sortear">Sortear</button></div></div>`;
     let h = `<p class="gris">${pr.hechos} de ${pr.total} partidas</p>` + cal.map((ronda, r) => {
@@ -41,7 +65,7 @@ const PANT = {
       return `<button class="caja clasif" data-ir="ronda" data-x="${r}"><span class="pos">${r + 1}</span><span class="nom"><b>Ronda ${r + 1} · ${esc(T.horas[r] || '')}</b><small>${ronda.map(enc => esc(equipo(T, enc[0]).corto) + ' – ' + esc(equipo(T, enc[1]).corto)).join(' · ')}</small></span><span class="tag ${hechas === total ? 'ok' : ''}">${hechas}/${total}</span></button>`;
     }).join('');
     if (pr.fin && clasificacion(T).some(f => f.empatado))
-      h += `<div class="caja" style="text-align:center"><b>Hay un empate total</b><div class="fila"><button class="btn rojo" data-acc="lotes">Sortear puesto</button></div></div>`;
+      h += `<div class="caja centro"><b>Hay un empate total</b><div class="fila"><button class="btn rojo" data-acc="lotes">Sortear puesto</button></div></div>`;
     return h;
   },
   ronda(x) {
@@ -70,7 +94,7 @@ const PANT = {
   equipo(id) {
     const e = T.equipos.find(q => q.id === id);
     if (!e) return PANT.equipos();
-    return `<div class="caja" style="text-align:center">${logo(e, 'g')}<div class="fila"><label class="btn claro" style="color:var(--azul)">Logo<input type="file" accept="image/*" id="fLogo" data-id="${e.id}" hidden></label></div></div>
+    return `<div class="caja centro">${logo(e, 'g')}<div class="fila"><label class="btn claro" style="color:var(--azul)">Logo<input type="file" accept="image/*" id="fLogo" data-id="${e.id}" hidden></label></div></div>
       <div class="caja"><label>Nombre<input type="text" data-campo="nombre" data-id="${e.id}" value="${esc(e.nombre)}"></label>
       <label>Nombre corto<input type="text" maxlength="14" data-campo="corto" data-id="${e.id}" value="${esc(e.corto)}"></label></div>
       <div class="caja">${Array.from({ length: T.tableros }, (_, i) => `<label>Mesa ${i + 1}<input type="text" data-jug="${i}" data-id="${e.id}" value="${esc(e.jugadores[i] || '')}"></label>`).join('')}</div>
@@ -84,7 +108,7 @@ const PANT = {
       <label>Mesas por equipo<input type="number" min="2" max="10" data-aj="tableros" value="${T.tableros}" ${T.sorteo ? 'disabled' : ''}></label></div>
       <div class="caja"><h2>Horario</h2><div class="rejilla">${Array.from({ length: rondas }, (_, i) => `<label>Ronda ${i + 1}<input type="time" data-hora="${i}" value="${esc(T.horas[i] || '')}"></label>`).join('')}
       <label>Recreo<input type="time" data-aj="recreo" value="${esc(T.recreo[0])}"></label></div></div>
-      <div class="caja" style="text-align:center">${T.oficial ? '<h2>Torneo oficial</h2><p class="gris">El sorteo no se puede repetir.</p>'
+      <div class="caja centro">${T.oficial ? '<h2>Torneo oficial</h2><p class="gris">El sorteo no se puede repetir.</p>'
         : '<h2>Modo pruebas</h2><p class="gris">Puedes sortear y borrar las veces que quieras.</p><div class="fila"><button class="btn" data-acc="borrar">Borrar pruebas</button><button class="btn rojo" data-acc="oficial">Empezar torneo</button></div>'}</div>
       <div class="fila"><button class="btn claro" data-acc="csv">Descargar resultados</button><button class="btn claro" data-acc="salir">Salir</button></div>
       <p class="gris" style="text-align:center">${esc(usuario.email)}</p>`;
@@ -102,19 +126,19 @@ function pintar(v) {
   if (!usuario || !permiso || !listo) {
     $('#menu').innerHTML = '';
     if (usuario === null) { if (!$('#fAcceso')) $('#main').innerHTML = VISTA_ACCESO(); }
-    else if (usuario && !permiso) $('#main').innerHTML = `<div class="caja" style="text-align:center"><h2>Sin permiso</h2><p>${esc(usuario.email)}</p><p class="gris">Código: ${esc(usuario.uid)}</p><div class="fila"><button class="btn claro" data-acc="salir">Salir</button></div></div>`;
+    else if (usuario && !permiso) $('#main').innerHTML = `<div class="caja centro"><h2>Sin permiso</h2><p>${esc(usuario.email)}</p><p class="gris">Código: ${esc(usuario.uid)}</p><div class="fila"><button class="btn claro" data-acc="salir">Salir</button></div></div>`;
     else $('#main').innerHTML = '<p class="gris" style="text-align:center">Cargando…</p>';
     return;
   }
   const base = { ronda:'inicio', equipo:'equipos' }[v.p] || v.p;
-  $('#menu').innerHTML = [['inicio','Rondas'],['equipos','Equipos'],['ajustes','Ajustes']].map(([p, t]) => `<button class="${p === base ? 'on' : ''}" data-ir="${p}">${t}</button>`).join('') +
-    '<button data-acc="visor">Visor</button>';
+  $('#menu').innerHTML = [['inicio','Rondas'],['equipos','Equipos'],['ajustes','Ajustes']].map(([p, t]) => `<button class="${p === base ? 'on' : ''}" data-ir="${p}">${icono(p)}${t}</button>`).join('') +
+    `<button data-acc="visor">${icono('visor')}Visor</button>`;
   $('#main').innerHTML = PANT[v.p](v.x);
 }
 const repintar = () => { const y = scrollY; pintar(Nav.actual()); scrollTo(0, y); };
 
 const ACC = {
-  visor() { window.open('index.html', 'interaj_visor'); },
+  visor() { location.href = 'index.html'; },
   sortear() {
     const vacio = T.equipos.find(e => Array.from({ length: T.tableros }, (_, i) => e.jugadores[i]).some(j => !j?.trim()));
     if (vacio) return toast('Faltan jugadores en ' + vacio.corto);
@@ -247,6 +271,7 @@ function recibir(nuevo, info) {
 auth.onAuthStateChanged(async u => {
   parar?.(); parar = null; listo = false; permiso = false; huella = ''; aviso('');
   usuario = u || null;
+  Splash.listo();
   if (u) {
     usuario = undefined; repintar();
     try { permiso = (await db.collection('arbitros').doc(u.uid).get()).exists; }
