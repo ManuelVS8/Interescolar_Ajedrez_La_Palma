@@ -1,6 +1,6 @@
 /* Datos del torneo: Firebase, o copia local en la app de pruebas. Creado por Manuel J. Ventura */
 'use strict';
-const PRUEBAS = /pruebas\.html$/.test(location.pathname) || new URLSearchParams(location.search).has('pruebas');
+const PRUEBAS = /ensayo\.html$/.test(location.pathname) || new URLSearchParams(location.search).has('pruebas');
 if (PRUEBAS) document.documentElement.classList.add('pruebas');
 
 const Nube = PRUEBAS ? (() => {

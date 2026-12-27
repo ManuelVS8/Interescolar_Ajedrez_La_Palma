@@ -7,7 +7,7 @@
 |---|---|
 | `index.html` | Visor: clasificación, rondas, equipos, programa y sorteo |
 | `admin.html` | Panel del árbitro (entrada con Google) |
-| `pruebas.html` | Panel de pruebas: datos solo en el dispositivo |
+| `ensayo.html` | Panel de pruebas: datos solo en el dispositivo |
 | `motor.js` | Emparejamientos Berger, puntos y desempates |
 | `nube.js` | Conexión con Firebase |
 | `app.js`, `sw.js`, `manifest.json` | Pantalla de inicio, instalación y uso con mal wifi |
