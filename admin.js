@@ -63,7 +63,7 @@ const PANT = {
       ${!T.sorteo && T.equipos.length > 3 ? `<div class="fila"><button class="btn rojo" data-acc="baja" data-id="${e.id}">Quitar equipo</button></div>` : ''}`;
   },
   ajustes() {
-    if (limitado) return `<div class="fila"><button class="btn claro" data-acc="csv">Descargar resultados</button><button class="btn claro" data-acc="salir">Salir</button></div>`;
+    if (limitado) return `<div class="fila"><button class="btn claro" data-acc="pdf">Descargar resultados (PDF)</button><button class="btn claro" data-acc="salir">Salir</button></div>`;
     const rondas = 2 * berger(T.equipos.length).length;
     return `<div class="caja"><label>Título<input type="text" data-aj="titulo" value="${esc(T.titulo)}"></label>
       <label>Fecha<input type="date" data-aj="fecha" value="${esc(T.fecha)}"></label>
@@ -73,9 +73,9 @@ const PANT = {
       <label>Recreo<input type="time" data-aj="recreo" value="${esc(T.recreo[0])}"></label></div></div>
       ${PRUEBAS
         ? `<div class="fila"><button class="btn rojo" data-acc="reiniciar">Reiniciar pruebas</button></div>
-      <div class="fila"><button class="btn claro" data-acc="csv">Descargar resultados</button></div>`
+      <div class="fila"><button class="btn claro" data-acc="pdf">Descargar resultados (PDF)</button></div>`
         : `<div class="fila"><button class="btn rojo" data-acc="vaciar">Borrar torneo</button></div>
-      <div class="fila"><button class="btn claro" data-acc="csv">Descargar resultados</button><button class="btn claro" data-acc="salir">Salir</button></div>
+      <div class="fila"><button class="btn claro" data-acc="pdf">Descargar resultados (PDF)</button><button class="btn claro" data-acc="salir">Salir</button></div>
       <p class="gris" style="text-align:center">${esc(usuario.email)}</p>`}`;
   }
 };
@@ -161,22 +161,10 @@ const ACC = {
     const c = $('#clave'), ver = c.type === 'password';
     c.type = ver ? 'text' : 'password'; b.setAttribute('aria-pressed', ver);
   },
-  csv() {
-    // Las celdas que empiezan por =+-@ se protegen para que la hoja no las lea como fórmulas
-    const celda = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const f = [['Ronda','Mesa','Equipo blancas','Blancas','Resultado','Negras','Equipo negras']];
-    const R = { '1-0':'1-0', '0-1':'0-1', '=':'½-½', '+-':'1-0 incomparecencia', '-+':'0-1 incomparecencia', '--':'0-0 incomparecencia' };
-    calendario(T).forEach((ronda, r) => ronda.forEach((enc, m) => {
-      for (let i = 0; i < T.tableros; i++) {
-        const [w, n] = colores(enc, i).map(id => equipo(T, id));
-        f.push([r + 1, i + 1, w.nombre, w.jugadores[i], R[T.resultados[`${r}-${m}-${i}`]] || '', n.jugadores[i], n.nombre]);
-      }
-    }));
-    f.push([], ['Puesto','Equipo','Puntos de encuentro','Puntos de partida','Sonneborn-Berger']);
-    if (T.sorteo) clasificacion(T).forEach(c => f.push([c.pos, equipo(T, c.id).nombre, c.mp, String(c.gp).replace('.', ','), String(c.sb).replace('.', ',')]));
+  pdf() {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\ufeff' + f.map(l => l.map(celda).join(';')).join('\r\n')], { type: 'text/csv' }));
-    a.download = 'resultados_torneo.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    a.href = URL.createObjectURL(pdfResultados(T));
+    a.download = 'Resultados Torneo de Ajedrez.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
 };
 
