@@ -2,31 +2,36 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Puede escribir quien tenga ficha en /arbitros con su correo (o con su código de usuario).
-    // Las fichas se crean desde la consola.
-    function porCorreo(id) {
-      return request.auth.token.email_verified == true && request.auth.token.email == id;
-    }
+    // Puede escribir quien tenga ficha en /arbitros/{uid}. Las fichas se crean desde la consola.
     function esArbitro() {
-      return request.auth != null && (
-        exists(/databases/$(database)/documents/arbitros/$(request.auth.uid))
-        || (request.auth.token.email_verified == true
-            && exists(/databases/$(database)/documents/arbitros/$(request.auth.token.email))));
+      return request.auth != null
+        && exists(/databases/$(database)/documents/arbitros/$(request.auth.uid));
+    }
+    // Cuenta compartida de árbitros: solo sorteo (una vez) y resultados
+    function compartida() {
+      return request.auth.token.email == 'arbitro@ceipmanuelsiurot.es';
+    }
+    function sinSorteo() {
+      return resource.data.get('sorteo', null) == null;
+    }
+    function mismoSorteo() {
+      return request.resource.data.get('sorteo', null) == resource.data.get('sorteo', null);
     }
 
-    match /arbitros/{id} {
-      allow get: if request.auth != null && (request.auth.uid == id || porCorreo(id));
+    match /arbitros/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
       allow list, write: if false;
     }
 
     match /torneo/{id} {
       allow read: if true;
-      allow create: if esArbitro() && id == 'actual';
-      // Un sorteo hecho no se puede cambiar por otro: solo borrar el torneo entero.
+      allow create: if esArbitro() && !compartida() && id == 'actual';
+      // Un sorteo hecho no se cambia por otro. Solo una cuenta personal puede borrar el torneo.
       allow update: if esArbitro() && (
-        resource.data.get('sorteo', null) == null
-        || request.resource.data.get('sorteo', null) == null
-        || request.resource.data.get('sorteo', null) == resource.data.get('sorteo', null)
+        compartida()
+          ? request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sorteo', 'resultados', 'desempate'])
+            && (sinSorteo() || mismoSorteo())
+          : sinSorteo() || mismoSorteo() || request.resource.data.get('sorteo', null) == null
       );
       allow delete: if false;
     }

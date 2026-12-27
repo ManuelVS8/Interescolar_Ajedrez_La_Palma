@@ -6,7 +6,7 @@
 | Archivo | Para qué |
 |---|---|
 | `index.html` | Visor: clasificación, rondas, equipos, programa y sorteo |
-| `admin.html` | Panel del árbitro (entrada con Google) |
+| `admin.html` | Panel del árbitro (usuario y contraseña) |
 | `ensayo.html` | Panel de pruebas: datos solo en el dispositivo |
 | `motor.js` | Emparejamientos Berger, puntos y desempates |
 | `nube.js` | Conexión con Firebase |

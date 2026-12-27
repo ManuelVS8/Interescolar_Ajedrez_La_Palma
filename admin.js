@@ -1,6 +1,7 @@
 /* Panel del árbitro. Creado por Manuel J. Ventura */
 'use strict';
 let T = torneoNuevo(), listo = false;
+let limitado = false;   // cuenta compartida: solo sorteo y resultados
 let usuario = undefined, permiso = false, parar = null;   // undefined = aún no sabemos quién es
 const auth = PRUEBAS ? null : firebase.auth();
 Nube.db?.enablePersistence({ synchronizeTabs: true }).catch(() => {});   // permite seguir si falla el wifi
@@ -60,6 +61,7 @@ const PANT = {
       ${!T.sorteo && T.equipos.length > 3 ? `<div class="fila"><button class="btn rojo" data-acc="baja" data-id="${e.id}">Quitar equipo</button></div>` : ''}`;
   },
   ajustes() {
+    if (limitado) return `<div class="fila"><button class="btn claro" data-acc="csv">Descargar resultados</button><button class="btn claro" data-acc="salir">Salir</button></div>`;
     const rondas = 2 * berger(T.equipos.length).length;
     return `<div class="caja"><label>Título<input type="text" data-aj="titulo" value="${esc(T.titulo)}"></label>
       <label>Fecha<input type="date" data-aj="fecha" value="${esc(T.fecha)}"></label>
@@ -76,12 +78,12 @@ const PANT = {
   }
 };
 
-/* Entrada con Google. La de correo queda de reserva en admin.html?correo */
-const VISTA_ACCESO = () => !new URLSearchParams(location.search).has('correo')
-  ? '<div class="caja acceso centro"><h2>Acceso de árbitros</h2><div class="fila"><button class="btn" data-acc="google">Entrar con Google</button></div></div>'
-  : `<form class="caja acceso" id="fAcceso">
-  <label>Correo<input type="email" id="correo" autocomplete="username" required></label>
-  <label>Contraseña<span class="clave"><input type="password" id="clave" autocomplete="current-password" required>
+/* Acceso de árbitros: usuario y contraseña. Sin @, el usuario es la cuenta compartida */
+const COMPARTIDA = 'arbitro@ceipmanuelsiurot.es';
+const llano = s => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');   // «Árbitro » = «arbitro»
+const VISTA_ACCESO = () => `<form class="caja acceso" id="fAcceso">
+  <label>Usuario<input type="text" id="correo" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+  <label>Contraseña<span class="clave"><input type="password" id="clave" autocomplete="current-password" autocapitalize="none" autocorrect="off" required>
   <button type="button" data-acc="ojo" aria-label="Ver contraseña" aria-pressed="false">👁</button></span></label>
   <div class="fila"><button class="btn">Entrar</button></div></form>`;
 
@@ -89,13 +91,13 @@ function pintar(v) {
   $('#sub').textContent = T.titulo;
   if (!usuario || !permiso || !listo) {
     $('#menu').innerHTML = '';
-    if (usuario === null) { if (!$('.acceso')) $('#main').innerHTML = VISTA_ACCESO(); }
+    if (usuario === null) { if (!$('#fAcceso')) $('#main').innerHTML = VISTA_ACCESO(); }
     else if (usuario && !permiso) $('#main').innerHTML = `<div class="caja centro"><h2>Sin permiso</h2><p>${esc(usuario.email)}</p><div class="fila"><button class="btn claro" data-acc="salir">Salir</button></div></div>`;
     else $('#main').innerHTML = '<p class="gris" style="text-align:center">Cargando…</p>';
     return;
   }
   const base = { ronda:'inicio', equipo:'equipos' }[v.p] || v.p;
-  $('#menu').innerHTML = [['inicio','Rondas','rondas'],['clasificacion','Clasificación','inicio'],['equipos','Equipos','equipos'],['ajustes','Ajustes','ajustes']].map(([p, t, i]) => `<button class="${p === base ? 'on' : ''}" data-ir="${p}">${icono(i)}${t}</button>`).join('') +
+  $('#menu').innerHTML = [['inicio','Rondas','rondas'],['clasificacion','Clasificación','inicio'],['equipos','Equipos','equipos'],['ajustes','Ajustes','ajustes']].filter(([p]) => !limitado || p !== 'equipos').map(([p, t, i]) => `<button class="${p === base ? 'on' : ''}" data-ir="${p}">${icono(i)}${t}</button>`).join('') +
     `<button data-acc="visor">${icono('visor')}Visor</button>`;
   $('#main').innerHTML = PANT[v.p](v.x);
 }
@@ -140,15 +142,6 @@ const ACC = {
     Ventana.abrir('<h2>¿Reiniciar las pruebas?</h2><p>Todo vuelve como al principio.</p>', [{ txt:'No', cls:'claro' }, { txt:'Reiniciar', cls:'rojo', fn() {
       Nube.reiniciar(); toast('Pruebas reiniciadas');
     } }]);
-  },
-  google() {
-    const p = new firebase.auth.GoogleAuthProvider();
-    p.setCustomParameters({ prompt: 'select_account' });
-    auth.signInWithPopup(p).catch(x => {
-      if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(x.code)) return;
-      toast({ 'auth/operation-not-allowed': 'Falta activar Google en Firebase', 'auth/unauthorized-domain': 'Falta autorizar el dominio en Firebase',
-        'auth/popup-blocked': 'Permite las ventanas emergentes', 'auth/network-request-failed': 'Sin conexión' }[x.code] || 'No se ha podido entrar');
-    });
   },
   vaciar() {
     Ventana.abrir('<h2>¿Borrar el torneo?</h2><p>Se borran nombres, sorteo y resultados. <b>No se puede recuperar.</b></p>', [{ txt:'No', cls:'claro' }, { txt:'Borrar', cls:'rojo', fn() {
@@ -233,8 +226,9 @@ document.addEventListener('change', e => {
 document.addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.id !== 'fAcceso') return;
-  auth.signInWithEmailAndPassword($('#correo').value.trim(), $('#clave').value)
-    .catch(x => toast(x.code === 'auth/network-request-failed' ? 'Sin conexión' : x.code === 'auth/too-many-requests' ? 'Demasiados intentos. Espera un poco' : 'Correo o contraseña incorrectos'));
+  const u = $('#correo').value, c = $('#clave').value, propia = u.includes('@');
+  auth.signInWithEmailAndPassword(propia ? u.trim() : llano(u) + '@ceipmanuelsiurot.es', propia ? c : llano(c))
+    .catch(x => toast(x.code === 'auth/network-request-failed' ? 'Sin conexión' : x.code === 'auth/too-many-requests' ? 'Demasiados intentos. Espera un poco' : 'Usuario o contraseña incorrectos'));
 });
 
 const aviso = txt => { $('#aviso').textContent = txt; $('#aviso').hidden = !txt; };
@@ -256,9 +250,8 @@ if (PRUEBAS) {
   Splash.listo();
   if (u) {
     usuario = undefined; repintar();
-    // Permiso: ficha en /arbitros con su correo (o con su código de usuario)
-    const hay = id => Nube.db.collection('arbitros').doc(id).get().then(d => d.exists);
-    try { permiso = await hay(u.uid).catch(() => false) || await hay(u.email.toLowerCase()); }
+    limitado = u.email === COMPARTIDA;
+    try { permiso = (await Nube.db.collection('arbitros').doc(u.uid).get()).exists; }
     catch (e) { toast('Sin conexión: no se puede comprobar el acceso'); }
     usuario = u;
     try { permiso ? localStorage.setItem('interaj_arbitro', '1') : localStorage.removeItem('interaj_arbitro'); } catch (e) {}
