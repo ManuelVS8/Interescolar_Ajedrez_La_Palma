@@ -65,10 +65,10 @@ const BASES = [
     <li>Acompañantes y profesorado no pueden intervenir ni hacer indicaciones durante las partidas.</li>
     <li>El mal uso o deterioro intencionado del material supone la expulsión del jugador.</li></ul>` },
   { id: 'datos', titulo: 'Datos e imagen', html: `
-    <ul><li>El torneo se gestiona con una aplicación informática propia, en la que la organización registra el nombre y primer apellido del alumnado participante.</li>
+    <ul><li>El torneo se gestiona con una aplicación informática propia autorizada por los árbitros del torneo.</li>
     <li>El enlace de seguimiento se facilita a los responsables de cada centro.</li>
     <li>Tras la entrega de trofeos, los nombres se suprimen de la aplicación.</li>
-    <li>La participación en el torneo implica la autorización para captar y difundir fotografías y vídeos con el fin de dar publicidad al evento, en los medios de las entidades organizadoras, colaboradoras y participantes.</li>
+    <li>La participación en el torneo implica la autorización para captar y difundir imágenes con el fin de dar publicidad al evento, en los medios de las entidades organizadoras.</li>
     <li>Cada centro recaba de las familias la autorización de participación y la custodia.</li></ul>` },
   { id: 'premios', titulo: 'Premios', html: `
     <ul><li>Todos los centros participantes reciben un trofeo, según su puesto en la clasificación final.</li>
