@@ -32,9 +32,11 @@ const BASES = [
     <ul><li><b>Partida:</b> victoria 1, tablas ½, derrota 0.</li>
     <li><b>Encuentro:</b> victoria 2, empate 1, derrota 0.</li></ul>
     <p>La clasificación se ordena por puntos de encuentro. Los empates se resuelven, en este orden:</p>
-    <ol><li>Puntos por tableros.</li><li>Resultado directo.</li>
-    <li>Sonneborn-Berger: puntos de encuentro de cada rival por los puntos por tableros logrados contra él.</li>
-    <li>Cómputo por tableros.</li><li>Mejor resultado en la mesa 1, después en la 2, etc.</li><li>Sorteo.</li></ol>` },
+    <ol><li>Puntos por tableros: total de puntos conseguidos por los jugadores del equipo.</li>
+    <li>Resultado directo entre los equipos empatados.</li>
+    <li>Sonneborn-Berger: premia los puntos logrados contra los equipos mejor clasificados.</li>
+    <li>Cómputo por tableros: premia los puntos logrados en las primeras mesas.</li>
+    <li>Mejor resultado en la mesa 1, después en la 2, etc.</li><li>Sorteo.</li></ol>` },
   { id: 'bajas', titulo: 'Ausencias y bajas', html: `
     <p><b>Incomparecencia no justificada.</b> Si un jugador no está en su mesa 3 minutos después de empezar la ronda, el punto es para su rival. Solo afecta a esa ronda.</p>
     <p><b>Baja justificada</b> (enfermedad u otra causa de fuerza mayor). La mesa sin jugador no puntúa para ningún equipo.</p>
