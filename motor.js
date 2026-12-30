@@ -10,7 +10,7 @@ function torneoNuevo() {
     lugar: 'CEIP Manuel Siurot',
     tableros: 6,
     equipos: [
-      eq('e1', 'CEIP Manuel Siurot', 'Siurot', 'logos/siurot.png', '#1f8a3b',
+      eq('e1', 'CEIP Manuel Siurot', 'Siurot', 'logos/siurot.png', '#db7f1f',
         ['Lucía Prado Vega', 'Hugo Marín Sol', 'Vera Campos Ríos', 'Bruno Lago Peña', 'Noa Serrano Gil', 'Izan Mora Luz']),
       eq('e2', 'Colegio Vedruna Ntra. Sra. del Carmen', 'Vedruna', 'logos/carmen.png', '#6f9a1c',
         ['Alma Rey Soto', 'Leo Navas Cruz', 'Sara Pino Valle', 'Enzo Duarte Mar', 'Julia Roca Díaz', 'Mario Luna Paz']),
@@ -175,7 +175,8 @@ function tablaClasificacion(T, enlaces) {
 const CORREGIDOS = { 'Carmen': 'Vedruna', 'Salesiano': 'Salesianos',
   'Colegio Ntra. Sra. del Carmen': 'Colegio Vedruna Ntra. Sra. del Carmen', 'Colegio Salesiano Sto. Domingo Savio': 'Colegio Salesianos Sto. Domingo Savio' };
 function corregir(t) {
-  t.equipos.forEach(e => { e.corto = CORREGIDOS[e.corto] || e.corto; e.nombre = CORREGIDOS[e.nombre] || e.nombre; });
+  t.equipos.forEach(e => { e.corto = CORREGIDOS[e.corto] || e.corto; e.nombre = CORREGIDOS[e.nombre] || e.nombre;
+    if (e.color === '#1f8a3b') e.color = '#db7f1f'; });   // Siurot pasa de verde a naranja
   return t;
 }
 const Nav = {

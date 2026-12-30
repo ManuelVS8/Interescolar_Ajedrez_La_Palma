@@ -70,7 +70,7 @@ function torneoNuevo() {
     lugar: 'CEIP Manuel Siurot',
     tableros: 6,
     equipos: [
-      eq('e1', 'CEIP Manuel Siurot', 'Siurot', 'logos/siurot.png', '#1f8a3b',
+      eq('e1', 'CEIP Manuel Siurot', 'Siurot', 'logos/siurot.png', '#db7f1f',
         ['Lucía Prado Vega', 'Hugo Marín Sol', 'Vera Campos Ríos', 'Bruno Lago Peña', 'Noa Serrano Gil', 'Izan Mora Luz']),
       eq('e2', 'Colegio Vedruna Ntra. Sra. del Carmen', 'Vedruna', 'logos/carmen.png', '#6f9a1c',
         ['Alma Rey Soto', 'Leo Navas Cruz', 'Sara Pino Valle', 'Enzo Duarte Mar', 'Julia Roca Díaz', 'Mario Luna Paz']),
