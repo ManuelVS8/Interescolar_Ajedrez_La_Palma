@@ -88,6 +88,8 @@ function clasificacion(t) {
     });
   }));
   const filas = Object.values(F);
+  // A igualdad, se listan en el orden del sorteo
+  if (t.sorteo) filas.sort((a, b) => t.sorteo.orden.indexOf(a.id) - t.sorteo.orden.indexOf(b.id));
   // Sonneborn-Berger por equipos (EMGSB): puntos de encuentro del rival × puntos de partida logrados ante él
   filas.forEach(f => f.sb = f.duelos.reduce((s, d) => s + F[d.rival].mp * d.gp, 0));
 
@@ -131,6 +133,7 @@ function clasificacion(t) {
     });
   });
   let pos = 1;
+  if (!jugado) return filas.map((f, i) => Object.assign(f, { pos: i + 1, empatado: false }));   // antes de jugar: el sorteo
   return grupos.flatMap(g => {
     g.forEach(f => { f.pos = pos; f.empatado = jugado && g.length > 1; });
     pos += g.length;
